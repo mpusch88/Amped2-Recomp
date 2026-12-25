@@ -879,3 +879,9 @@ _(date – what was done, what was found, next step)_
     it to `pal`.
   - With `core.autocrlf` the patch files are CRLF and did not apply; the build went on with a warning, without the
     lifter fixes. `apply_runtime_patches` strips the CRs, as the check before it already did.
+- 2026-12-25 - **2003-10-03 build (`config/pal`): crash when the rider turns the board to ride switch** (a minute or two into a ride).
+  - `[ICALL] Failed to resolve VA 0x0019B520`, then a read at 0xA4000000 in `sub_001772F0`: the NTSC-U "ride crash" above. Its
+    three static-scan seeds had not been carried over to PAL. The callback is set at 0x00199FAC on the GroundSwitch and
+    CrouchSwitch animations and runs when they end.
+  - Added to `config/pal`: 0x0019B520, 0x001C6FD0, 0x000EA4B0 (NTSC-U 0x0019B5D0, 0x001C6F90, 0x000EA3F0), each checked in the
+    disassembly.
