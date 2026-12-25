@@ -9,6 +9,10 @@ if(NOT WIN32)
 endif()
 add_test(NAME settings COMMAND settings_test WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
+# A new guest thread does not inherit a raised IRQL.
+add_executable(thread_tib_test thread_tib_test.c ${PROJECT_SOURCE_DIR}/src/thread_tib.c)
+add_test(NAME thread_tib COMMAND thread_tib_test)
+
 # Controller layer against SDL's virtual pad (scripts/test_pad.sh). POSIX
 # only: on Windows host_pad.c reads XInput, which has no virtual device.
 if(NOT WIN32)

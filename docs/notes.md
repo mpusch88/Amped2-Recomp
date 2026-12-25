@@ -885,3 +885,19 @@ _(date – what was done, what was found, next step)_
     CrouchSwitch animations and runs when they end.
   - Added to `config/pal`: 0x0019B520, 0x001C6FD0, 0x000EA4B0 (NTSC-U 0x0019B5D0, 0x001C6F90, 0x000EA3F0), each checked in the
     disassembly.
+- 2026-12-25 - **Music that sped up, stuttered and looped.** All systems, both disc versions (generic runtime issue).
+  - Cause: `xbox_AllocThreadTib` copies the main thread's TIB for a new guest thread, including KPCR.Irql (fs:[0x24]). A
+    thread created while the main thread was at DISPATCH_LEVEL read 2 there for good. DirectSound's lock (PAL
+    `sub_0028EA70`) raises only when fs:[0x24] < 2, so XACT's streaming thread never took it, and its SET_CURRENT_VOICE /
+    register writes mixed with the main thread's: the song got a sound effect's pitch, volume and buffers.
+  - Evidence, with a diagnostic build of this branch (thread start levels, voice registers written without the lock or by another
+    thread than the one that selected the voice, the song's voice once a second; 46 s menu to ride):
+    - Without the fix a thread inherited level 2 in 4 of 10 runs; it is chance, and the other runs are clean. In the one of them with
+      the voice log it was the streaming thread: 1143 of its 1166 voice writes had no lock, 17 writes went to a voice another
+      thread had selected, and at 44 s the song's voice took a sound effect's format (5981E0A4 -> AA01E0E6).
+    - That start level forced on the streaming thread, 4 runs: 97-100% of its writes without the lock; in one the song went from
+      rate 1.088 to 1.000 with another volume and bins at 20 s and stayed there, in another its volume changed.
+    - Starting at level 0 (4 runs with the fix, 4 that happened to start right): no write without the lock, no clash, the
+      song's settings never changed.
+  - Fix: `src/thread_tib.c` clears the byte in the new block; CMakeLists.txt compiles kernel_bridge.c, apu_core.c and ohci.c
+    against it, so the submodule is unmodified. Test `thread_tib`. Belongs in SSX3-Recomp and in the runtime too.

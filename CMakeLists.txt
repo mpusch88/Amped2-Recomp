@@ -63,6 +63,16 @@ set_property(TARGET xbox_input PROPERTY SOURCES
     ${AMPED2_INPUT_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/src/input/host_pad.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/input/amped2_keys.c)
 
+# Runtime calls that go to our own code instead, so the submodule stays unmodified:
+# - a new guest thread's TIB starts at PASSIVE_LEVEL (src/thread_tib.c).
+set(AMPED2_TIB_DEF xbox_AllocThreadTib=amped2_AllocThreadTib)
+set_source_files_properties(${XBOXRECOMP_DIR}/src/apu/apu_core.c
+    TARGET_DIRECTORY xbox_apu PROPERTIES COMPILE_DEFINITIONS ${AMPED2_TIB_DEF})
+set_source_files_properties(${XBOXRECOMP_DIR}/src/usb/ohci.c
+    TARGET_DIRECTORY xbox_usb PROPERTIES COMPILE_DEFINITIONS ${AMPED2_TIB_DEF})
+set_source_files_properties(${XBOXRECOMP_DIR}/src/kernel/kernel_bridge.c
+    TARGET_DIRECTORY xbox_kernel PROPERTIES COMPILE_DEFINITIONS ${AMPED2_TIB_DEF})
+
 # ── Recompiled game executable ──────────────────────────────────
 
 # Collect generated recompiled code.
@@ -103,6 +113,7 @@ set(GAME_SOURCES
     src/main.c
     src/recomp_manual.c
     src/version/${AMPED2_XBE_VERSION}/overrides.c
+    src/thread_tib.c              # new guest threads start at PASSIVE_LEVEL
     src/title_image.c             # the XBE's dashboard image as the window icon
     src/settings/settings.c       # graphics settings file
     src/settings/settings_tui.c   # --settings: the settings screen in the terminal
