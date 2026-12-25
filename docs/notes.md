@@ -901,3 +901,7 @@ _(date – what was done, what was found, next step)_
       song's settings never changed.
   - Fix: `src/thread_tib.c` clears the byte in the new block; CMakeLists.txt compiles kernel_bridge.c, apu_core.c and ohci.c
     against it, so the submodule is unmodified. Test `thread_tib`. Belongs in SSX3-Recomp and in the runtime too.
+- 2026-12-25 - **Uneven frames at "60 fps" on Windows.** The vblank is timed with `GetTickCount64`, which steps by 15.6 ms there
+  (on POSIX the runtime's version is CLOCK_MONOTONIC): 56 of the last ~840 flips of a ride took over 25 ms. `src/host_clock.c`, a clock
+  that steps by 1 ms, replaces it in `kernel_bridge.c` through a compile definition; the 1 ms timer resolution is kept while the
+  window is covered. After: 0 flips over 25 ms, longest 19 ms (same pad script). Test `host_clock`.

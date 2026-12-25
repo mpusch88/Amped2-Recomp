@@ -64,14 +64,20 @@ set_property(TARGET xbox_input PROPERTY SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/input/amped2_keys.c)
 
 # Runtime calls that go to our own code instead, so the submodule stays unmodified:
-# - a new guest thread's TIB starts at PASSIVE_LEVEL (src/thread_tib.c).
+# - a new guest thread's TIB starts at PASSIVE_LEVEL (src/thread_tib.c);
+# - the 60 Hz vblank is timed with a clock that steps by 1 ms; GetTickCount64
+#   steps by 15.6 ms on Windows: uneven frames (src/host_clock.c).
 set(AMPED2_TIB_DEF xbox_AllocThreadTib=amped2_AllocThreadTib)
 set_source_files_properties(${XBOXRECOMP_DIR}/src/apu/apu_core.c
     TARGET_DIRECTORY xbox_apu PROPERTIES COMPILE_DEFINITIONS ${AMPED2_TIB_DEF})
 set_source_files_properties(${XBOXRECOMP_DIR}/src/usb/ohci.c
     TARGET_DIRECTORY xbox_usb PROPERTIES COMPILE_DEFINITIONS ${AMPED2_TIB_DEF})
+set(AMPED2_BRIDGE_DEFS ${AMPED2_TIB_DEF})
+if(WIN32)
+    list(APPEND AMPED2_BRIDGE_DEFS GetTickCount64=amped2_TickCount64)
+endif()
 set_source_files_properties(${XBOXRECOMP_DIR}/src/kernel/kernel_bridge.c
-    TARGET_DIRECTORY xbox_kernel PROPERTIES COMPILE_DEFINITIONS ${AMPED2_TIB_DEF})
+    TARGET_DIRECTORY xbox_kernel PROPERTIES COMPILE_DEFINITIONS "${AMPED2_BRIDGE_DEFS}")
 
 # ── Recompiled game executable ──────────────────────────────────
 
@@ -113,6 +119,7 @@ set(GAME_SOURCES
     src/main.c
     src/recomp_manual.c
     src/version/${AMPED2_XBE_VERSION}/overrides.c
+    src/host_clock.c              # a 1 ms clock for the vblank on Windows
     src/thread_tib.c              # new guest threads start at PASSIVE_LEVEL
     src/title_image.c             # the XBE's dashboard image as the window icon
     src/settings/settings.c       # graphics settings file
