@@ -9,6 +9,18 @@ if(NOT WIN32)
 endif()
 add_test(NAME settings COMMAND settings_test WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
+# A new guest thread does not inherit a raised IRQL.
+add_executable(thread_tib_test thread_tib_test.c ${PROJECT_SOURCE_DIR}/src/thread_tib.c)
+add_test(NAME thread_tib COMMAND thread_tib_test)
+
+# The vblank's clock (Windows only).
+if(WIN32)
+    add_executable(host_clock_test host_clock_test.c ${PROJECT_SOURCE_DIR}/src/host_clock.c)
+    target_include_directories(host_clock_test PRIVATE ${PROJECT_SOURCE_DIR}/src)
+    target_link_libraries(host_clock_test PRIVATE winmm)
+    add_test(NAME host_clock COMMAND host_clock_test)
+endif()
+
 # Controller layer against SDL's virtual pad (scripts/test_pad.sh). POSIX
 # only: on Windows host_pad.c reads XInput, which has no virtual device.
 if(NOT WIN32)

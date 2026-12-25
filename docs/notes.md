@@ -873,3 +873,35 @@ _(date – what was done, what was found, next step)_
     a ride (107-144 fps), clean exit. Published the same day; then, by the owner's choice, turned into a regular
     release marked Latest (a pre-release never shows in the repo sidebar, and a fork does not inherit upstream's
     releases). From now on every `dev/all` push gets such a release (docs/RELEASING.md, "Dev releases").
+- 2026-12-24 - **A North American disc with the same build as PAL, and Windows checkouts with `core.autocrlf`.**
+  - `default.xbe` SHA-1 `b1947752d8db0a7f18b55da64c35ba52c3af0911` (region flag 0x1, North America): build stamp 0x3F7D0DFD and entry point 0x00254899 as
+    PAL; every address in `src/version/pal` and every seed in `config/pal` was compared in the disassembly. `xbe_version` maps
+    it to `pal`.
+  - With `core.autocrlf` the patch files are CRLF and did not apply; the build went on with a warning, without the
+    lifter fixes. `apply_runtime_patches` strips the CRs, as the check before it already did.
+- 2026-12-25 - **2003-10-03 build (`config/pal`): crash when the rider turns the board to ride switch** (a minute or two into a ride).
+  - `[ICALL] Failed to resolve VA 0x0019B520`, then a read at 0xA4000000 in `sub_001772F0`: the NTSC-U "ride crash" above. Its
+    three static-scan seeds had not been carried over to PAL. The callback is set at 0x00199FAC on the GroundSwitch and
+    CrouchSwitch animations and runs when they end.
+  - Added to `config/pal`: 0x0019B520, 0x001C6FD0, 0x000EA4B0 (NTSC-U 0x0019B5D0, 0x001C6F90, 0x000EA3F0), each checked in the
+    disassembly.
+- 2026-12-25 - **Music that sped up, stuttered and looped.** All systems, both disc versions (generic runtime issue).
+  - Cause: `xbox_AllocThreadTib` copies the main thread's TIB for a new guest thread, including KPCR.Irql (fs:[0x24]). A
+    thread created while the main thread was at DISPATCH_LEVEL read 2 there for good. DirectSound's lock (PAL
+    `sub_0028EA70`) raises only when fs:[0x24] < 2, so XACT's streaming thread never took it, and its SET_CURRENT_VOICE /
+    register writes mixed with the main thread's: the song got a sound effect's pitch, volume and buffers.
+  - Evidence, with a diagnostic build of this branch (thread start levels, voice registers written without the lock or by another
+    thread than the one that selected the voice, the song's voice once a second; 46 s menu to ride):
+    - Without the fix a thread inherited level 2 in 4 of 10 runs; it is chance, and the other runs are clean. In the one of them with
+      the voice log it was the streaming thread: 1143 of its 1166 voice writes had no lock, 17 writes went to a voice another
+      thread had selected, and at 44 s the song's voice took a sound effect's format (5981E0A4 -> AA01E0E6).
+    - That start level forced on the streaming thread, 4 runs: 97-100% of its writes without the lock; in one the song went from
+      rate 1.088 to 1.000 with another volume and bins at 20 s and stayed there, in another its volume changed.
+    - Starting at level 0 (4 runs with the fix, 4 that happened to start right): no write without the lock, no clash, the
+      song's settings never changed.
+  - Fix: `src/thread_tib.c` clears the byte in the new block; CMakeLists.txt compiles kernel_bridge.c, apu_core.c and ohci.c
+    against it, so the submodule is unmodified. Test `thread_tib`. Belongs in SSX3-Recomp and in the runtime too.
+- 2026-12-25 - **Uneven frames at "60 fps" on Windows.** The vblank is timed with `GetTickCount64`, which steps by 15.6 ms there
+  (on POSIX the runtime's version is CLOCK_MONOTONIC): 56 of the last ~840 flips of a ride took over 25 ms. `src/host_clock.c`, a clock
+  that steps by 1 ms, replaces it in `kernel_bridge.c` through a compile definition; the 1 ms timer resolution is kept while the
+  window is covered. After: 0 flips over 25 ms, longest 19 ms (same pad script). Test `host_clock`.

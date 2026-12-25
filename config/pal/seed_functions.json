@@ -83,5 +83,20 @@
   "start": "0x00282C0A",
   "observed": true,
   "note": "MSVC CRT x87 special-case tail (pop both, load the default result from 0x373B04) in the dispatch table at 0x388BC8; ICALL seen thousands of times per ride."
+ },
+ {
+  "start": "0x0019B520",
+  "observed": true,
+  "note": "Indirect-call target observed at runtime (unresolved ICALL, then a crash in a ride); stored by `mov ecx, 0x19B520` at 0x00199FAC. Thunk: mov eax, [esp+4]; jmp 0x19B530. NTSC-U: 0x0019B5D0."
+ },
+ {
+  "start": "0x001C6FD0",
+  "observed": true,
+  "note": "Callback loaded by `mov edx, 0x1C6FD0` at 0x00288B69 (static scan for code pointers after int3 padding); decodes as a function body. NTSC-U: 0x001C6F90."
+ },
+ {
+  "start": "0x000EA4B0",
+  "observed": true,
+  "note": "Callback stored at 0x000EA3C2 (static scan for code pointers after int3 padding); decodes as a function body. NTSC-U: 0x000EA3F0."
  }
 ]

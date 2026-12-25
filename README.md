@@ -70,6 +70,7 @@ Supported are two versions (title ID 4D530041):
 | Version | `default.xbe` SHA-1 | Build |
 |---|---|---|
 | PAL / Europe | `38e63cd016bf084d999e0a911933a52191bfc378` | 2003-10-03 |
+| North America, same build as PAL | `b1947752d8db0a7f18b55da64c35ba52c3af0911` | 2003-10-03 |
 | NTSC-U / North America | `5f432b86775b7b334212a3bc09d2063f670865b7` | 2003-09-30 |
 
 The recompiled code belongs to one `default.xbe`, so a program is built for one of them (`scripts/run_pipeline.sh`

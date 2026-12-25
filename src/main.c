@@ -70,6 +70,8 @@
 /* xboxrecomp runtime headers */
 #include <xbox/xboxrecomp.h>
 
+#include "host_clock.h"
+
 #if defined(AMPED2_HAVE_VULKAN)
 #include "render/vk_backend.h"
 #endif
@@ -956,6 +958,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     printf("=== Amped 2 (Xbox) - Static Recompilation ===\n");
     if (load_settings(lpCmdLine && strstr(lpCmdLine, "--settings") != NULL))
         return 0;
+    amped2_host_clock_init();
     apply_windows_defaults();
 
     /* Install VEH handler (first handler in chain) */
