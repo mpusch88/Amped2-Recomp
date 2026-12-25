@@ -39,6 +39,7 @@ xbe_version() {
   sha="$(sha1sum "$XBE" | cut -d' ' -f1)"
   case "$sha" in
     38e63cd016bf084d999e0a911933a52191bfc378) echo pal ;;
+    b1947752d8db0a7f18b55da64c35ba52c3af0911) echo pal ;;   # North American disc, same build as PAL (stamp 0x3F7D0DFD)
     5f432b86775b7b334212a3bc09d2063f670865b7) echo ntsc_u ;;
     *) echo "Unknown default.xbe (SHA-1 $sha): only the PAL and NTSC-U builds listed in scripts/_common.sh" \
             "are supported. Their addresses live in src/version/ and config/." >&2
@@ -75,7 +76,7 @@ apply_runtime_patches() {
   if git -C "$TOOLKIT" diff --quiet HEAD && [ -z "$(git -C "$TOOLKIT" status --porcelain --untracked-files=normal)" ]; then
     for p in "$ROOT"/patches/xboxrecomp/*.patch; do   # an untouched submodule: the series, in order
       [ -f "$p" ] || continue
-      git -C "$TOOLKIT" apply "$p" && echo "Applied runtime patch: $(basename "$p")" \
+      tr -d '\r' < "$p" | git -C "$TOOLKIT" apply - && echo "Applied runtime patch: $(basename "$p")" \
         || echo "WARNING: $(basename "$p") does not apply to the submodule's commit." >&2
     done
     return 0

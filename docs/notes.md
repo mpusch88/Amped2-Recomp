@@ -873,3 +873,9 @@ _(date – what was done, what was found, next step)_
     a ride (107-144 fps), clean exit. Published the same day; then, by the owner's choice, turned into a regular
     release marked Latest (a pre-release never shows in the repo sidebar, and a fork does not inherit upstream's
     releases). From now on every `dev/all` push gets such a release (docs/RELEASING.md, "Dev releases").
+- 2026-12-24 - **A North American disc with the same build as PAL, and Windows checkouts with `core.autocrlf`.**
+  - `default.xbe` SHA-1 `b1947752d8db0a7f18b55da64c35ba52c3af0911` (region flag 0x1, North America): build stamp 0x3F7D0DFD and entry point 0x00254899 as
+    PAL; every address in `src/version/pal` and every seed in `config/pal` was compared in the disassembly. `xbe_version` maps
+    it to `pal`.
+  - With `core.autocrlf` the patch files are CRLF and did not apply; the build went on with a warning, without the
+    lifter fixes. `apply_runtime_patches` strips the CRs, as the check before it already did.
